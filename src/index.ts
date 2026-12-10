@@ -1,6 +1,7 @@
 import { Command } from "commander";
 import consola from "consola";
 import { readFile } from "node:fs/promises";
+import { parse } from "node:path/win32";
 
 const cmd = new Command();
 
@@ -20,8 +21,10 @@ cmd
         process.exit(1);
       }
     })();
-    // ファイルの出力
-    console.log(srcData);
+    // ファイルのパース処理
+    const estree = parse(srcData);
+    // ast ダンプ（仮）
+    console.log(JSON.stringify(estree, null, 2));
   });
 
 // コマンド起動
