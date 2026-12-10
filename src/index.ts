@@ -15,7 +15,7 @@ cmd
         const data = await readFile(srcPath, "utf-8");
         return data;
       } catch {
-        consola.error(`${srcPath} can't read`);
+        consola.error(`'${srcPath}' can't read`);
         // （良くないが）ファイルがなかったとして終了
         process.exit(1);
       }
