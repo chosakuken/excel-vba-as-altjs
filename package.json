@@ -5,8 +5,8 @@
   "main": "index.js",
   "scripts": {
     "fix": "prettier -w src/",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
+    "lint": "oxlint && prettier --check src/",
+    "lint:fix": "npm run fix && oxlint --fix",
     "build": "tsc --build --clean && tsdown src/index.ts --clean --minify --format esm",
     "start": "node dist/index.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
