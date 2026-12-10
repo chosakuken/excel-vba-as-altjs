@@ -26,11 +26,13 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "oxlint": "^1.97.0",
+    "peggy": "^5.1.1",
     "prettier": "^3.10.2",
     "tsdown": "^0.22.14",
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "astring": "^1.9.0",
     "commander": "^15.1.0",
     "consola": "^3.4.2"
   }
