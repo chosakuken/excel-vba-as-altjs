@@ -4,6 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "fix": "prettier -w src/",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
     "build": "tsc",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -21,6 +24,8 @@
   "homepage": "https://github.com/chosakuken/excel-vba-as-altjs#readme",
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "oxlint": "^1.97.0",
+    "prettier": "^3.10.2",
     "typescript": "^7.0.2"
   }
 }
