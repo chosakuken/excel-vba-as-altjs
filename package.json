@@ -5,9 +5,10 @@
   "main": "index.js",
   "scripts": {
     "fix": "prettier -w src/",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
-    "build": "tsc",
+    "lint": "oxlint && prettier --check src/",
+    "lint:fix": "npm run fix && oxlint --fix",
+    "build": "tsc --build --clean && tsdown src/index.ts --clean --minify --format esm",
+    "start": "node dist/index.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -26,6 +27,11 @@
     "@types/node": "^26.6.11",
     "oxlint": "^1.97.0",
     "prettier": "^3.10.2",
+    "tsdown": "^0.22.14",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "consola": "^3.4.2"
   }
 }
