@@ -7,6 +7,8 @@
     "fix": "prettier -w src/",
     "lint": "oxlint && prettier --check src/",
     "lint:fix": "npm run fix && oxlint --fix",
+    "generate": "npm run generate:parser",
+    "generate:parser": "peggy --format es --dts -o src/generated/parser.js src/grammer.peggy",
     "build": "tsc --build --clean && tsdown src/index.ts --clean --minify --format esm",
     "start": "node dist/index.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
