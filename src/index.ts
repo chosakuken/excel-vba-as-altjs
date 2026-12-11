@@ -2,6 +2,7 @@ import { Command } from "commander";
 import consola from "consola";
 import { readFile } from "node:fs/promises";
 import { parse } from "./generated/parser.js";
+import { generate } from "astring";
 
 const cmd = new Command();
 
@@ -32,8 +33,19 @@ cmd
       }
     })();
     consola.success(`parse done`);
-    // ast ダンプ（仮）
-    console.log(JSON.stringify(estree, null, 2));
+    // JS ソース生成
+    const esSource = (() => {
+      try {
+        const source = generate(estree);
+        return source;
+      } catch (e) {
+        consola.error(`${e}`);
+        process.exit(1);
+      }
+    })();
+    consola.success(`transplie done`);
+    // 生成後処理（現在は出力）
+    consola.log(esSource);
   });
 
 // コマンド起動

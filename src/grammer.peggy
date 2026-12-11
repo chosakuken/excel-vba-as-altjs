@@ -8,10 +8,10 @@
 program = ws int:integer ws {
     return ({
         type: "Program",
-        body: {
+        body: [{
             type: "ExpressionStatement",
             expression: int
-        }
+        }]
     });
 }
 // Literal

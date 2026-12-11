@@ -171,10 +171,10 @@ function peg$parse(input, options) {
   function peg$f0(int) {
     return ({
         type: "Program",
-        body: {
+        body: [{
             type: "ExpressionStatement",
             expression: int
-        }
+        }]
     });
   }
   function peg$f1(value) {
