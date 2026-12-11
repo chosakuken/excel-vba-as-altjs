@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "bin": {
+    "eves": "./dist/index.mjs"
+  },
   "scripts": {
     "fix": "prettier -w src/",
     "lint": "oxlint && prettier --check src/",

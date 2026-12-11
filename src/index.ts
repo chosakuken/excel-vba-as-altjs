@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 import { Command, type OptionValues } from "commander";
 import consola from "consola";
 import { readFile, writeFile } from "node:fs/promises";
