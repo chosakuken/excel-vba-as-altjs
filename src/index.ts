@@ -5,7 +5,6 @@ import consola from "consola";
 import { readFile, writeFile } from "node:fs/promises";
 import { parse } from "./generated/parser.js";
 import { generate, type Node } from "astring";
-import path from "node:path";
 
 const cmd = new Command();
 
@@ -55,7 +54,7 @@ const generateCode = (root: Node) => {
   return generated;
 };
 // コードの書き込み
-const writeCode = async (path:string, code: string) => {
+const writeCode = async (path: string, code: string) => {
   try {
     await writeFile(path, code);
   } catch (e) {
@@ -64,7 +63,7 @@ const writeCode = async (path:string, code: string) => {
     process.exit(1);
   }
   consola.success(`wrote '${path}' done`);
-}
+};
 // CLI コマンドの設定
 cmd
   .description("Excel VBA as altjs transpiler")
