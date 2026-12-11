@@ -1,8 +1,9 @@
-import { Command } from "commander";
+import { Command, type OptionValues } from "commander";
 import consola from "consola";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { parse } from "./generated/parser.js";
 import { generate, type Node } from "astring";
+import path from "node:path";
 
 const cmd = new Command();
 
@@ -55,13 +56,17 @@ const generateCode = (root: Node) => {
 cmd
   .description("Excel VBA as altjs transpiler")
   .argument("<source>", "Source File Path")
-  .action(async (srcPath: string) => {
+  .option("--dump", "ESTree dump", false)
+  .option("-o, --output <outFile>", "output file", "output.js")
+  .action(async (srcPath: string, options: OptionValues) => {
     const source = await readPath(srcPath);
     const estree = parseSource(source);
-    // JS ソース生成
-    const esCode = generateCode(estree);
-    // 生成後処理（現在は出力）
-    consola.log(esCode);
+    if (options.dump) {
+      consola.log(JSON.stringify(estree, null, 2));
+    } else {
+      const esCode = generateCode(estree);
+      await writeFile(path.join(process.cwd(), options.output), esCode);
+    }
   });
 
 // コマンド起動
