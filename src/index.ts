@@ -17,12 +17,21 @@ cmd
         return data;
       } catch {
         consola.error(`'${srcPath}' can't read`);
-        // （良くないが）ファイルがなかったとして終了
         process.exit(1);
       }
     })();
+    consola.success(`read '${srcPath}'`);
     // ファイルのパース処理
-    const estree = parse(srcData);
+    const estree = (() => {
+      try {
+        const tree = parse(srcData);
+        return tree;
+      } catch (e) {
+        consola.error(`parse error${e}`);
+        process.exit(1);
+      }
+    })();
+    consola.success(`parse done`);
     // ast ダンプ（仮）
     console.log(JSON.stringify(estree, null, 2));
   });
