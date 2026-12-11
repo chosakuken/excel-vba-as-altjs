@@ -1,27 +1,84 @@
-import { Command } from "commander";
+#!/usr/bin/env node
+
+import { Command, type OptionValues } from "commander";
 import consola from "consola";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import { parse } from "./generated/parser.js";
+import { generate, type Node } from "astring";
 
 const cmd = new Command();
 
+// 各工程の関数（将来的に切り出すかも）
+// パスから内容を読みだす
+const readPath = async (path: string) => {
+  const resultSource = await (async () => {
+    try {
+      const source = await readFile(path, "utf-8");
+      return source;
+    } catch {
+      consola.error(`'${path}' can't read`);
+      process.exit(1);
+    }
+  })();
+  consola.success(`read '${path}'`);
+  return resultSource;
+};
+// ソースコードのパース
+const parseSource = (source: string) => {
+  const estree = (() => {
+    try {
+      const tree = parse(source);
+      return tree;
+    } catch (e) {
+      consola.fail(`parse error`);
+      consola.error(`${e}`);
+      process.exit(1);
+    }
+  })();
+  consola.success(`parse done`);
+  return estree;
+};
+// コードの生成
+const generateCode = (root: Node) => {
+  const generated = (() => {
+    try {
+      const source = generate(root);
+      return source;
+    } catch (e) {
+      consola.fail(`generator error`);
+      consola.error(`${e}`);
+      process.exit(1);
+    }
+  })();
+  consola.success(`generate done`);
+  return generated;
+};
+// コードの書き込み
+const writeCode = async (path: string, code: string) => {
+  try {
+    await writeFile(path, code);
+  } catch (e) {
+    consola.fail(`failed to write '${path}'`);
+    consola.error(`${e}`);
+    process.exit(1);
+  }
+  consola.success(`wrote '${path}' done`);
+};
 // CLI コマンドの設定
 cmd
   .description("Excel VBA as altjs transpiler")
   .argument("<source>", "Source File Path")
-  .action(async (srcPath: string) => {
-    // ファイルの読込
-    const srcData = await (async () => {
-      try {
-        const data = await readFile(srcPath, "utf-8");
-        return data;
-      } catch {
-        consola.error(`'${srcPath}' can't read`);
-        // （良くないが）ファイルがなかったとして終了
-        process.exit(1);
-      }
-    })();
-    // ファイルの出力
-    console.log(srcData);
+  .option("--dump", "ESTree dump", false)
+  .option("-o, --output <outFile>", "output file", "output.js")
+  .action(async (srcPath: string, options: OptionValues) => {
+    const source = await readPath(srcPath);
+    const estree = parseSource(source);
+    if (options.dump) {
+      consola.log(JSON.stringify(estree, null, 2));
+    } else {
+      const esCode = generateCode(estree);
+      await writeCode(options.output, esCode);
+    }
   });
 
 // コマンド起動
