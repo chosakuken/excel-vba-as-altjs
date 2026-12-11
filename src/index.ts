@@ -54,6 +54,17 @@ const generateCode = (root: Node) => {
   consola.success(`generate done`);
   return generated;
 };
+// コードの書き込み
+const writeCode = async (path:string, code: string) => {
+  try {
+    await writeFile(path, code);
+  } catch (e) {
+    consola.fail(`failed to write '${path}'`);
+    consola.error(`${e}`);
+    process.exit(1);
+  }
+  consola.success(`wrote '${path}' done`);
+}
 // CLI コマンドの設定
 cmd
   .description("Excel VBA as altjs transpiler")
@@ -67,7 +78,7 @@ cmd
       consola.log(JSON.stringify(estree, null, 2));
     } else {
       const esCode = generateCode(estree);
-      await writeFile(path.join(process.cwd(), options.output), esCode);
+      await writeCode(options.output, esCode);
     }
   });
 
