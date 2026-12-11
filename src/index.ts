@@ -1,7 +1,7 @@
 import { Command } from "commander";
 import consola from "consola";
 import { readFile } from "node:fs/promises";
-import { parse } from "node:path/win32";
+import { parse } from "./generated/parser.js";
 
 const cmd = new Command();
 
@@ -27,7 +27,7 @@ cmd
         const tree = parse(srcData);
         return tree;
       } catch (e) {
-        consola.error(`parse error${e}`);
+        consola.error(`${e}`);
         process.exit(1);
       }
     })();

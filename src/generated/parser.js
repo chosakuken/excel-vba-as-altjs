@@ -169,19 +169,19 @@ function peg$parse(input, options) {
   const peg$e2 = peg$classExpectation(["\r", "\n"], false, false, false);
 
   function peg$f0(int) {
-    return {
+    return ({
         type: "Program",
         body: {
             type: "ExpressionStatement",
             expression: int
         }
-    }
+    });
   }
   function peg$f1(value) {
-    return {
+    return ({
         type: "Literal",
         value: convertInt(value)
-    }
+    });
   }
   let peg$currPos = options.peg$currPos | 0;
   let peg$savedPos = peg$currPos;
@@ -359,7 +359,7 @@ function peg$parse(input, options) {
 
     s0 = peg$currPos;
     s1 = peg$parsews();
-    s2 = peg$parseInteger();
+    s2 = peg$parseinteger();
     if (s2 !== peg$FAILED) {
       s3 = peg$parsews();
       peg$savedPos = s0;
@@ -372,7 +372,7 @@ function peg$parse(input, options) {
     return s0;
   }
 
-  function peg$parseInteger() {
+  function peg$parseinteger() {
     let s0, s1, s2, s3;
 
     s0 = peg$currPos;
