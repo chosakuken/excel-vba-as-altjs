@@ -67,6 +67,72 @@ export class LiteralNode implements ExpressionNode {
   }
 }
 
+export class UnaryExpressionNode implements ExpressionNode {
+  type: "UnaryExpression";
+  operator: UnaryOperator;
+  prefix: boolean;
+  argument: ExpressionNode;
+  loc: SourceLocation;
+  constructor(
+    operator: UnaryOperator,
+    isPrefix: boolean,
+    argument: ExpressionNode,
+    location: SourceLocation,
+  ) {
+    this.type = "UnaryExpression";
+    this.operator = operator;
+    this.prefix = isPrefix;
+    this.argument = argument;
+    this.loc = location;
+  }
+}
+
+type UnaryOperator = "-" | "+" | "!" | "~" | "typeof" | "void" | "delete";
+
+export class BinaryExpressionNode implements ExpressionNode {
+  type: "BinaryExpression";
+  operator: BinaryOperator;
+  left: ExpressionNode;
+  right: ExpressionNode;
+  loc: SourceLocation;
+  constructor(
+    operator: BinaryOperator,
+    left: ExpressionNode,
+    right: ExpressionNode,
+    location: SourceLocation,
+  ) {
+    this.type = "BinaryExpression";
+    this.operator = operator;
+    this.left = left;
+    this.right = right;
+    this.loc = location;
+  }
+}
+
+type BinaryOperator =
+  | "=="
+  | "!="
+  | "==="
+  | "!=="
+  | "<"
+  | "<="
+  | ">"
+  | ">="
+  | "<<"
+  | ">>"
+  | ">>>"
+  | "+"
+  | "-"
+  | "*"
+  | "/"
+  | "%"
+  | "|"
+  | "^"
+  | "&"
+  | "in"
+  | "instanceof"
+  | "**";
+
 interface DeclarationNode extends StatementNode {}
 
 export class BlockStatement implements StatementNode {
