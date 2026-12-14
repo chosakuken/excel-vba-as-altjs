@@ -12,6 +12,7 @@
     UnaryExpressionNode,
     VariableDeclaratorNode,
     VariableDeclarationNode,
+    AssignmentExpressionNode,
   } from "../lib/tree_nodes.js";
   import {
     convertNumber,
@@ -65,6 +66,7 @@ statements
   = constantDeclaration
   / variableDeclaration
   / print
+  / assignment
   / nl
 
 print
@@ -140,6 +142,14 @@ type
   / "Single"
   / "String"
   / "Variant"
+
+assignment
+  = _* id:identifier _* "=" _* expr:expression _* br {
+      return new ExpressionStatementNode(
+        new AssignmentExpressionNode(id, expr, location()),
+        location(),
+      );
+    }
 
 // Expression
 expression = logicalXOR
@@ -248,6 +258,7 @@ primary
   = "(" _* expr:logicalXOR _* ")" { return expr; }
   / boolean
   / number
+  / identifier
 
 // 識別子（参考：https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#identifiers)
 identifier

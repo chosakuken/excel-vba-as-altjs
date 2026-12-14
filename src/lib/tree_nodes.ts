@@ -209,6 +209,25 @@ export class VariableDeclaratorNode implements Node {
   }
 }
 
+export class AssignmentExpressionNode implements ExpressionNode {
+  type: "AssignmentExpression";
+  operator: "=";
+  left: PatternNode | ExpressionNode;
+  right: ExpressionNode;
+  loc: SourceLocation;
+  constructor(
+    left: PatternNode | ExpressionNode,
+    right: ExpressionNode,
+    location: SourceLocation,
+  ) {
+    this.type = "AssignmentExpression";
+    this.operator = "=";
+    this.left = left;
+    this.right = right;
+    this.loc = location;
+  }
+}
+
 export class MemberExpressionNode implements ExpressionNode {
   type: "MemberExpression";
   object: ExpressionNode;
