@@ -10,6 +10,9 @@
     CallExpressionNode,
     BinaryExpressionNode,
     UnaryExpressionNode,
+    VariableDeclaratorNode,
+    VariableDeclarationNode,
+    AssignmentExpressionNode,
   } from "../lib/tree_nodes.js";
   import {
     convertNumber,
@@ -60,6 +63,13 @@ subProcedure
 
 // statements
 statements
+  = constantDeclaration
+  / variableDeclaration
+  / print
+  / assignment
+  / nl
+
+print
   = _* "Debug.Print" _+ expr:expression _* br {
       return new ExpressionStatementNode(
         new CallExpressionNode(
@@ -77,11 +87,72 @@ statements
         location(),
       );
     }
-  / nl
+
+variableDeclaration
+  = _*
+    "Dim"
+    _+
+    head:declarator
+    tail:(_* "," _* decl:declarator { return decl; })*
+    _*
+    br {
+      const declarators = [head];
+      for (const declarator of tail) {
+        declarators.push(declarator);
+      }
+      return new VariableDeclarationNode(declarators, "let", location());
+    }
+
+constantDeclaration
+  = _*
+    "Const"
+    _+
+    head:declarator
+    tail:(_* "," _* decl:declarator { return decl; })*
+    _*
+    br {
+      const declarators = [head];
+      for (const declarator of tail) {
+        declarators.push(declarator);
+      }
+      return new VariableDeclarationNode(declarators, "const", location());
+    }
+
+declarator
+  = id:identifier
+    (_+ "As" _+ type)?
+    value:(_* "=" _* expr:expression { return expr; })? {
+      return new VariableDeclaratorNode(id, value, location());
+    }
+
+// 参考：https://learn.microsoft.com/ja-jp/office/vba/language/reference/user-interface-help/data-type-summary
+type
+  = "Booolean"
+  / "Byte"
+  / "Collection"
+  / "Date"
+  / "Decimal"
+  / "Dictionary"
+  / "Double"
+  / "Integer"
+  / "LongLong"
+  / "LongPtr"
+  / "Long"
+  / "Object"
+  / "Single"
+  / "String"
+  / "Variant"
+
+assignment
+  = _* id:identifier _* "=" _* expr:expression _* br {
+      return new ExpressionStatementNode(
+        new AssignmentExpressionNode(id, expr, location()),
+        location(),
+      );
+    }
 
 // Expression
-expression
-  = logicalXOR;
+expression = logicalXOR
 
 logicalXOR
   = left:logicalOR tail:(_+ "Xor" _+ right:logicalOR { return right; })* {
@@ -164,9 +235,7 @@ modulus
 
 multiplicative
   = left:unary
-    tail:(
-      _* op:("*" / "/") _* right:unary { return { op, right }; }
-    )* {
+    tail:(_* op:("*" / "/") _* right:unary { return { op, right }; })* {
       return tail.reduce((left, { op, right }) => {
         return new BinaryExpressionNode(op, left, right, location());
       }, left);
@@ -189,15 +258,16 @@ primary
   = "(" _* expr:logicalXOR _* ")" { return expr; }
   / boolean
   / number
+  / identifier
 
 // 識別子（参考：https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#identifiers)
 identifier
   = str:$([$_\p{ID_Start}] [$\p{ID_Continue}]*) {
-      return new IdentifierNode(str, location());
+      return new IdentifierNode(str.toLowerCase(), location());
     }
 
 boolean
-  = val:("True" / "False") {
+  = val:("True" / "False") ![$\p{ID_Continue}] {
       const value = val === "True";
       return new LiteralNode(value, location());
     }

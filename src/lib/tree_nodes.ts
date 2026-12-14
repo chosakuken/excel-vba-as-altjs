@@ -175,6 +175,59 @@ export class FunctionDeclarationNode implements DeclarationNode {
   }
 }
 
+export class VariableDeclarationNode implements DeclarationNode {
+  type: "VariableDeclaration";
+  declarations: VariableDeclaratorNode[];
+  kind: "var" | "const" | "let";
+  loc: SourceLocation;
+  constructor(
+    d: VariableDeclaratorNode[],
+    kind: "var" | "const" | "let",
+    location: SourceLocation,
+  ) {
+    this.type = "VariableDeclaration";
+    this.declarations = d;
+    this.kind = kind;
+    this.loc = location;
+  }
+}
+
+export class VariableDeclaratorNode implements Node {
+  type: "VariableDeclarator";
+  id: PatternNode;
+  init: ExpressionNode | null;
+  loc: SourceLocation;
+  constructor(
+    id: PatternNode,
+    init: ExpressionNode | null,
+    location: SourceLocation,
+  ) {
+    this.type = "VariableDeclarator";
+    this.id = id;
+    this.init = init;
+    this.loc = location;
+  }
+}
+
+export class AssignmentExpressionNode implements ExpressionNode {
+  type: "AssignmentExpression";
+  operator: "=";
+  left: PatternNode | ExpressionNode;
+  right: ExpressionNode;
+  loc: SourceLocation;
+  constructor(
+    left: PatternNode | ExpressionNode,
+    right: ExpressionNode,
+    location: SourceLocation,
+  ) {
+    this.type = "AssignmentExpression";
+    this.operator = "=";
+    this.left = left;
+    this.right = right;
+    this.loc = location;
+  }
+}
+
 export class MemberExpressionNode implements ExpressionNode {
   type: "MemberExpression";
   object: ExpressionNode;
