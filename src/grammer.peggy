@@ -13,11 +13,14 @@
     VariableDeclaratorNode,
     VariableDeclarationNode,
     AssignmentExpressionNode,
+    IfStatementNode,
   } from "../lib/tree_nodes.js";
   import {
     convertNumber,
     removeNullNode,
     convertJsRelationonalOperator,
+    createConcatenationNode,
+    createPrintNode,
   } from "../lib/util.ts";
 }}
 
@@ -56,7 +59,7 @@ subProcedure
         false,
         false,
         [],
-        new BlockStatement(statements),
+        new BlockStatement(statements, location()),
         location(),
       );
     }
@@ -66,26 +69,13 @@ statements
   = constantDeclaration
   / variableDeclaration
   / print
+  / ifStatement
   / assignment
   / nl
 
 print
   = _* "Debug.Print" _+ expr:expression _* br {
-      return new ExpressionStatementNode(
-        new CallExpressionNode(
-          new MemberExpressionNode(
-            new IdentifierNode("console", location()),
-            new IdentifierNode("log", location()),
-            false,
-            false,
-            location(),
-          ),
-          [expr],
-          false,
-          location(),
-        ),
-        location(),
-      );
+      return createPrintNode(expr, location());
     }
 
 variableDeclaration
@@ -143,6 +133,53 @@ type
   / "String"
   / "Variant"
 
+ifStatement
+  = _*
+    "If"
+    _+
+    condition:expression
+    _*
+    "Then"
+    _*
+    br
+    stmt:statements*
+    elif:(
+      _*
+        "ElseIf"
+        _+
+        elifCondition:expression
+        _*
+        "Then"
+        _*
+        br
+        elifStmt:statements* { return { elifCondition, elifStmt }; }
+    )*
+    el:(_* "Else" _* br elStmt:statements* { return elStmt; })?
+    _*
+    "End"
+    _+
+    "If"
+    _*
+    br {
+      const alternate = elif.reduce(
+        (el, { elifCondition, elifStmt }) => {
+          return new IfStatementNode(
+            elifCondition,
+            new BlockStatement(elifStmt, location()),
+            el,
+            location(),
+          );
+        },
+        el ? new BlockStatement(el, location()) : null,
+      );
+      return new IfStatementNode(
+        condition,
+        new BlockStatement(stmt, location()),
+        alternate,
+        location(),
+      );
+    }
+
 assignment
   = _* id:identifier _* "=" _* expr:expression _* br {
       return new ExpressionStatementNode(
@@ -197,24 +234,7 @@ relational
 concatenation
   = left:(additive / string)
     tail:(_+ "&" _+ right:(additive / string) { return right; })* {
-      return tail.reduce((left, right) => {
-        return new CallExpressionNode(
-          new MemberExpressionNode(
-            new CallExpressionNode(
-              new IdentifierNode("String", location()),
-              [left],
-              false,
-              location(),
-            ),
-            new IdentifierNode("concat", location()),
-            false,
-            false,
-          ),
-          [right],
-          false,
-          location(),
-        );
-      }, left);
+      return createConcatenationNode(left, tail, location());
     }
 
 additive

@@ -6,7 +6,7 @@ export interface Node {
   loc: SourceLocation | null;
 }
 
-interface SourceLocation {
+export interface SourceLocation {
   source: string | null;
   start: Position;
   end: Position;
@@ -28,7 +28,7 @@ export class ProgramNode implements Node {
   }
 }
 
-interface ExpressionNode extends Node {}
+export interface ExpressionNode extends Node {}
 interface StatementNode extends Node {}
 
 export class ExpressionStatementNode implements StatementNode {
@@ -132,6 +132,26 @@ type BinaryOperator =
   | "in"
   | "instanceof"
   | "**";
+
+export class IfStatementNode implements StatementNode {
+  type: "IfStatement";
+  test: ExpressionNode;
+  consequent: StatementNode;
+  alternate: StatementNode | null;
+  loc: SourceLocation;
+  constructor(
+    test: ExpressionNode,
+    consequent: StatementNode,
+    alternate: StatementNode | null,
+    location: SourceLocation,
+  ) {
+    this.type = "IfStatement";
+    this.test = test;
+    this.consequent = consequent;
+    this.alternate = alternate;
+    this.loc = location;
+  }
+}
 
 interface DeclarationNode extends StatementNode {}
 
