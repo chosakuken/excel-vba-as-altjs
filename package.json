@@ -7,7 +7,7 @@
     "eves": "./dist/index.mjs"
   },
   "scripts": {
-    "fix": "prettier -w src/",
+    "fix": "prettier -w src/ && prettier -w --plugin prettier-plugin-pegjs src/**/*.peggy",
     "lint": "oxlint && prettier --check src/",
     "lint:fix": "npm run fix && oxlint --fix",
     "generate": "npm run generate:parser",
@@ -33,6 +33,7 @@
     "oxlint": "^1.97.0",
     "peggy": "^5.1.1",
     "prettier": "^3.10.2",
+    "prettier-plugin-pegjs": "^2.0.2",
     "tsdown": "^0.22.14",
     "typescript": "^7.0.2"
   },
