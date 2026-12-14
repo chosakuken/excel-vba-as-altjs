@@ -1,7 +1,7 @@
 // Estree のノードのコンストラクタ
 
 // 基礎ノード型
-interface Node {
+export interface Node {
   type: string;
   loc: SourceLocation | null;
 }

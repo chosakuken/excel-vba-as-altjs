@@ -9,7 +9,7 @@
         ExpressionStatementNode, BlockStatement,
         IdentifierNode, LiteralNode
     } from "../lib/tree_nodes.js";
-    import { convertNumber } from "../lib/util.ts";
+    import { convertNumber, removeNullNode } from "../lib/util.ts";
 
 class peg$SyntaxError extends SyntaxError {
   constructor(message, expected, found, location) {
@@ -188,10 +188,12 @@ function peg$parse(input, options) {
   const peg$e10 = peg$classExpectation(["\r", "\n"], false, false, false);
 
   function peg$f0(proc) {
-    return new ProgramNode(proc, location());
+    const statements = removeNullNode(proc);
+    return new ProgramNode(statements, location());
   }
   function peg$f1(id, stmt) {
-    return new FunctionDeclarationNode(id, false, false, false, [], new BlockStatement(stmt), location());
+    const statements = removeNullNode(stmt);
+    return new FunctionDeclarationNode(id, false, false, false, [], new BlockStatement(statements), location());
   }
   function peg$f2(num) {
     return new ExpressionStatementNode(num, location());
@@ -203,6 +205,9 @@ function peg$parse(input, options) {
     console.log(val);
     const value = convertNumber(val);
     return new LiteralNode(value, location());
+  }
+  function peg$f5() {
+    return null;
   }
   let peg$currPos = options.peg$currPos | 0;
   let peg$savedPos = peg$currPos;
@@ -382,6 +387,9 @@ function peg$parse(input, options) {
     s1 = [];
     for (;;) {
       s2 = peg$parsesubProcedure();
+      if (s2 === peg$FAILED) {
+        s2 = peg$parsenl();
+      }
       if (s2 === peg$FAILED) { break; }
       s1.push(s2);
     }
@@ -584,21 +592,7 @@ function peg$parse(input, options) {
       s0 = peg$FAILED;
     }
     if (s0 === peg$FAILED) {
-      s0 = peg$currPos;
-      s1 = [];
-      for (;;) {
-        s2 = peg$parse_();
-        if (s2 === peg$FAILED) { break; }
-        s1.push(s2);
-      }
-      s2 = peg$parsebr();
-      if (s2 !== peg$FAILED) {
-        s1 = [s1, s2];
-        s0 = s1;
-      } else {
-        peg$currPos = s0;
-        s0 = peg$FAILED;
-      }
+      s0 = peg$parsenl();
     }
 
     return s0;
@@ -738,6 +732,28 @@ function peg$parse(input, options) {
       s1 = peg$f4(s1);
     }
     s0 = s1;
+
+    return s0;
+  }
+
+  function peg$parsenl() {
+    let s0, s1, s2;
+
+    s0 = peg$currPos;
+    s1 = [];
+    for (;;) {
+      s2 = peg$parse_();
+      if (s2 === peg$FAILED) { break; }
+      s1.push(s2);
+    }
+    s2 = peg$parsebr();
+    if (s2 !== peg$FAILED) {
+      peg$savedPos = s0;
+      s0 = peg$f5();
+    } else {
+      peg$currPos = s0;
+      s0 = peg$FAILED;
+    }
 
     return s0;
   }
