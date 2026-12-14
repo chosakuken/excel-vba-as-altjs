@@ -5,6 +5,7 @@ import consola from "consola";
 import { readFile, writeFile } from "node:fs/promises";
 import { parse } from "./generated/parser.js";
 import { generate, type Node } from "astring";
+import path from "node:path";
 
 const cmd = new Command();
 
@@ -24,10 +25,10 @@ const readPath = async (path: string) => {
   return resultSource;
 };
 // ソースコードのパース
-const parseSource = (source: string) => {
+const parseSource = (name: string, source: string) => {
   const estree = (() => {
     try {
-      const tree = parse(source);
+      const tree = parse(source, { grammarSource: name });
       return tree;
     } catch (e) {
       consola.fail(`parse error`);
@@ -72,7 +73,7 @@ cmd
   .option("-o, --output <outFile>", "output file", "output.js")
   .action(async (srcPath: string, options: OptionValues) => {
     const source = await readPath(srcPath);
-    const estree = parseSource(source);
+    const estree = parseSource(path.basename(srcPath), source);
     if (options.dump) {
       consola.log(JSON.stringify(estree, null, 2));
     } else {
