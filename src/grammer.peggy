@@ -142,27 +142,36 @@ ifStatement
     "Then"
     _*
     br
-    stmt:statements
+    stmt:statements*
     elif:(
-      _* "ElseIf" elifCondition:expression _* "Then" _* br elifStmt:statements {
-          return { elifCondition, elifStmt };
-        }
+      _*
+        "ElseIf"
+        _+
+        elifCondition:expression
+        _*
+        "Then"
+        _*
+        br
+        elifStmt:statements* { return { elifCondition, elifStmt }; }
     )*
-    el:(_* "Else" _* br elStmt:statements { return elStmt; })?
+    el:(_* "Else" _* br elStmt:statements* { return elStmt; })?
     _*
     "End"
     _+
     "If"
     _*
     br {
-      const alternate = elif.reduce((el, { elifCondition, elifStmt }) => {
-        return new IfStatementNode(
-          elifCondition,
-          new BlockStatement(elifStmt, location()),
-          el,
-          location(),
-        );
-      }, el);
+      const alternate = elif.reduce(
+        (el, { elifCondition, elifStmt }) => {
+          return new IfStatementNode(
+            elifCondition,
+            new BlockStatement(elifStmt, location()),
+            el,
+            location(),
+          );
+        },
+        el ? new BlockStatement(el, location()) : null,
+      );
       return new IfStatementNode(
         condition,
         new BlockStatement(stmt, location()),
