@@ -298,7 +298,7 @@ function peg$parse(input, options) {
       false,
       false,
       [],
-      new BlockStatement(statements),
+      new BlockStatement(statements, location()),
       location(),
     );
   }
@@ -331,16 +331,16 @@ function peg$parse(input, options) {
   function peg$f10(condition, stmt, elif, elStmt) {    return elStmt;  }
   function peg$f11(condition, stmt, elif, el) {
     const alternate = elif.reduce((el, { elifCondition, elifStmt }) => {
-      new IfStatementNode(
+      return new IfStatementNode(
         elifCondition,
-        new BlockStatement(elifStmt),
+        new BlockStatement(elifStmt, location()),
         el,
         location(),
       );
     }, el);
     return new IfStatementNode(
       condition,
-      new BlockStatement(stmt),
+      new BlockStatement(stmt, location()),
       alternate,
       location(),
     );

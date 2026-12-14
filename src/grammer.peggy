@@ -59,7 +59,7 @@ subProcedure
         false,
         false,
         [],
-        new BlockStatement(statements),
+        new BlockStatement(statements, location()),
         location(),
       );
     }
@@ -156,16 +156,16 @@ ifStatement
     _*
     br {
       const alternate = elif.reduce((el, { elifCondition, elifStmt }) => {
-        new IfStatementNode(
+        return new IfStatementNode(
           elifCondition,
-          new BlockStatement(elifStmt),
+          new BlockStatement(elifStmt, location()),
           el,
           location(),
         );
       }, el);
       return new IfStatementNode(
         condition,
-        new BlockStatement(stmt),
+        new BlockStatement(stmt, location()),
         alternate,
         location(),
       );
