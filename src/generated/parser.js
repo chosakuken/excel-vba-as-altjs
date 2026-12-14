@@ -339,7 +339,7 @@ function peg$parse(input, options) {
   }
   function peg$f21(left, right) {    return right;  }
   function peg$f22(left, tail) {
-    return tail.reduce((left, { op, right }) => {
+    return tail.reduce((left, right) => {
       return new BinaryExpressionNode("**", left, right, location());
     }, left);
   }
@@ -737,7 +737,7 @@ function peg$parse(input, options) {
         s3 = peg$FAILED;
       }
       if (s3 !== peg$FAILED) {
-        s4 = peg$parseexpression();
+        s4 = peg$parselogicalXOR();
         if (s4 !== peg$FAILED) {
           s5 = [];
           for (;;) {
@@ -767,17 +767,6 @@ function peg$parse(input, options) {
     }
     if (s0 === peg$FAILED) {
       s0 = peg$parsenl();
-    }
-
-    return s0;
-  }
-
-  function peg$parseexpression() {
-    let s0;
-
-    s0 = peg$parselogicalXOR();
-    if (s0 === peg$FAILED) {
-      s0 = peg$parseconcatenation();
     }
 
     return s0;
@@ -1042,7 +1031,7 @@ function peg$parse(input, options) {
     let s0, s1, s2, s3, s4, s5, s6, s7;
 
     s0 = peg$currPos;
-    s1 = peg$parseadditive();
+    s1 = peg$parseconcatenation();
     if (s1 !== peg$FAILED) {
       s2 = [];
       for (;;) {
@@ -1111,7 +1100,7 @@ function peg$parse(input, options) {
               s6 = peg$FAILED;
             }
             if (s6 !== peg$FAILED) {
-              s7 = peg$parseadditive();
+              s7 = peg$parseconcatenation();
               if (s7 !== peg$FAILED) {
                 peg$savedPos = s3;
                 s3 = peg$f10(s1, s5, s7);
@@ -1373,7 +1362,7 @@ function peg$parse(input, options) {
             if (s7 === peg$FAILED) { break; }
             s6.push(s7);
           }
-          s7 = peg$parsemultiplicative();
+          s7 = peg$parseunary();
           if (s7 !== peg$FAILED) {
             peg$savedPos = s3;
             s3 = peg$f18(s1, s5, s7);

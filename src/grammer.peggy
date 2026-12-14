@@ -81,8 +81,7 @@ statements
 
 // Expression
 expression
-  = logicalXOR
-  / concatenation
+  = logicalXOR;
 
 logicalXOR
   = left:logicalOR tail:(_+ "Xor" _+ right:logicalOR { return right; })* {
@@ -112,9 +111,9 @@ logicalNot
   / relational
 
 relational
-  = left:additive
+  = left:concatenation
     tail:(
-      _+ op:("=" / "<=" / ">=" / "<>" / "<" / ">") _+ right:additive {
+      _+ op:("=" / "<=" / ">=" / "<>" / "<" / ">") _+ right:concatenation {
           return { op, right };
         }
     )* {
@@ -166,7 +165,7 @@ modulus
 multiplicative
   = left:unary
     tail:(
-      _* op:("*" / "/") _* right:multiplicative { return { op, right }; }
+      _* op:("*" / "/") _* right:unary { return { op, right }; }
     )* {
       return tail.reduce((left, { op, right }) => {
         return new BinaryExpressionNode(op, left, right, location());
@@ -181,7 +180,7 @@ unary
 
 exponation
   = left:primary tail:(_+ "^" _+ right:primary { return right; })* {
-      return tail.reduce((left, { op, right }) => {
+      return tail.reduce((left, right) => {
         return new BinaryExpressionNode("**", left, right, location());
       }, left);
     }
