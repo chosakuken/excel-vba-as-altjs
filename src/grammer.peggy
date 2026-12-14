@@ -70,6 +70,7 @@ statements
   / variableDeclaration
   / print
   / ifStatement
+  / forStatement
   / assignment
   / nl
 
@@ -176,6 +177,37 @@ ifStatement
         condition,
         new BlockStatement(stmt, location()),
         alternate,
+        location(),
+      );
+    }
+
+forStatement
+  = _*
+    "For"
+    _+
+    id:identifier
+    _*
+    "="
+    _*
+    start:expression
+    _+
+    "To"
+    _+
+    end:expression
+    step:(_+ "Step" _+ stepExpr:expression { return stepExpr; })?
+    _*
+    br
+    stmt:statements*
+    _*
+    "Next"
+    (_+ identifier)
+    _*
+    br {
+      return new ForStatementNode(
+        new AssignmentExpressionNode(id, start, location()),
+        // test（保留)
+        // update（保留）
+        new BlockStatement(stmt, location()),
         location(),
       );
     }
