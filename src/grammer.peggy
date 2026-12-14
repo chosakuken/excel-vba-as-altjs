@@ -263,11 +263,11 @@ primary
 // 識別子（参考：https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#identifiers)
 identifier
   = str:$([$_\p{ID_Start}] [$\p{ID_Continue}]*) {
-      return new IdentifierNode(str, location());
+      return new IdentifierNode(str.toLowerCase(), location());
     }
 
 boolean
-  = val:("True" / "False") {
+  = val:("True" / "False") ![$\p{ID_Continue}] {
       const value = val === "True";
       return new LiteralNode(value, location());
     }
