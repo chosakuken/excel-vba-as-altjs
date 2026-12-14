@@ -1,7 +1,7 @@
 // Estree のノードのコンストラクタ
 
 // 基礎ノード型
-interface Node {
+export interface Node {
   type: string;
   loc: SourceLocation | null;
 }
@@ -105,6 +105,49 @@ export class FunctionDeclarationNode implements DeclarationNode {
     this.async = isAsync;
     this.params = params;
     this.body = body;
+    this.loc = location;
+  }
+}
+
+export class MemberExpressionNode implements ExpressionNode {
+  type: "MemberExpression";
+  object: ExpressionNode;
+  property: ExpressionNode;
+  computed: boolean;
+  optional: boolean;
+  loc: SourceLocation;
+  constructor(
+    object: ExpressionNode,
+    property: ExpressionNode,
+    isComputed: boolean,
+    isOptional: boolean,
+    location: SourceLocation,
+  ) {
+    this.type = "MemberExpression";
+    this.object = object;
+    this.property = property;
+    this.computed = isComputed;
+    this.optional = isOptional;
+    this.loc = location;
+  }
+}
+
+export class CallExpressionNode implements ExpressionNode {
+  type: "CallExpression";
+  callee: ExpressionNode;
+  arguments: ExpressionNode[];
+  optional: boolean;
+  loc: SourceLocation;
+  constructor(
+    callee: ExpressionNode,
+    args: ExpressionNode[],
+    isOptional: boolean,
+    location: SourceLocation,
+  ) {
+    this.type = "CallExpression";
+    this.callee = callee;
+    this.arguments = args;
+    this.optional = isOptional;
     this.loc = location;
   }
 }

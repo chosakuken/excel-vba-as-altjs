@@ -6,14 +6,18 @@
     BlockStatement,
     IdentifierNode,
     LiteralNode,
+    MemberExpressionNode,
+    CallExpressionNode,
   } from "../lib/tree_nodes.js";
-  function convertInt(str) {
-    return parseInt(str);
-  }
+  import { convertNumber, removeNullNode } from "../lib/util.ts";
 }}
 
 // Program
-program = proc:procedures+ { return new ProgramNode(proc, location()); }
+program
+  = proc:(procedures / nl)+ {
+      const statements = removeNullNode(proc);
+      return new ProgramNode(statements, location());
+    }
 
 // procedures
 procedures = subProcedure
@@ -36,38 +40,72 @@ subProcedure
     "Sub"
     _*
     br? {
+      const statements = removeNullNode(stmt);
       return new FunctionDeclarationNode(
         id,
         false,
         false,
         false,
         [],
-        new BlockStatement(stmt),
+        new BlockStatement(statements),
         location(),
       );
     }
 
 // statements
 statements
-  = _* int:integer _* br {
-      return new ExpressionStatementNode(int, location());
+  = _* "Debug.Print" _+ expr:expression _* br {
+      return new ExpressionStatementNode(
+        new CallExpressionNode(
+          new MemberExpressionNode(
+            new IdentifierNode("console", location()),
+            new IdentifierNode("log", location()),
+            false,
+            false,
+            location(),
+          ),
+          [expr],
+          false,
+          location(),
+        ),
+        location(),
+      );
     }
-  / _* br
+  / nl
 
-// Literal
+// Expression
+expression = literal
+
 // 識別子（参考：https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#identifiers)
 identifier
   = str:$([$_\p{ID_Start}] [$\p{ID_Continue}]*) {
       return new IdentifierNode(str, location());
     }
 
-integer
-  = val:$[0-9]+ {
-      const value = convertInt(val);
+// Literal
+literal
+  = boolean
+  / number
+  / string
+
+boolean
+  = val:("True" / "False") {
+      const value = val === "True";
+      return new LiteralNode(value, location());
+    }
+
+string = "\"" val:$[^"]* "\"" { return new LiteralNode(val, location()); }
+
+number
+  = val:("-"? $[0-9]+ $("." [0-9]+)?) {
+      const value = convertNumber(val);
       return new LiteralNode(value, location());
     }
 
 // 空白・改行
+nl
+  = _* br { return null; } // 空行
+
 ws = (_ / br)*
 
 _ = [ \t]+
