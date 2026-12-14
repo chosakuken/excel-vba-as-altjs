@@ -8,8 +8,14 @@
     LiteralNode,
     MemberExpressionNode,
     CallExpressionNode,
+    BinaryExpressionNode,
+    UnaryExpressionNode,
   } from "../lib/tree_nodes.js";
-  import { convertNumber, removeNullNode } from "../lib/util.ts";
+  import {
+    convertNumber,
+    removeNullNode,
+    convertJsRelationonalOperator,
+  } from "../lib/util.ts";
 }}
 
 // Program
@@ -80,67 +86,104 @@ expression
 
 logicalXOR
   = left:logicalOR tail:(_+ "Xor" _+ right:logicalOR { return right; })* {
-      // logical xor
+      return tail.reduce((left, right) => {
+        return new BinaryExpressionNode("^", left, right, location());
+      }, left);
     }
 
 logicalOR
   = left:logicalAND tail:(_+ "Or" _+ right:logicalAND { return right; })* {
-      // logical and
+      return tail.reduce((left, right) => {
+        return new BinaryExpressionNode("||", left, right, location());
+      }, left);
     }
 
 logicalAND
   = left:logicalNot tail:(_+ "And" _+ right:logicalNot { return right; })* {
-      // logical Not
+      return tail.reduce((left, right) => {
+        return new BinaryExpressionNode("&&", left, right, location());
+      }, left);
     }
 
-logicalNot = "Not" _+ expr:logicalNot {
-  // not
-} / relational
+logicalNot
+  = "Not" _+ expr:logicalNot {
+      return new UnaryExpressionNode("!", true, expr, location());
+    }
+  / relational
 
 relational
   = left:additive
     tail:(
-      _+
-        op:("=" / "<=" / ">=" / "<>" / "<" / ">" / "Like" / "Is")
-        _+
-        right:additive { return { op, right }; }
-    )* { 
-      // relational 
-      }
+      _+ op:("=" / "<=" / ">=" / "<>" / "<" / ">") _+ right:additive {
+          return { op, right };
+        }
+    )* {
+      return tail.reduce((left, { op, right }) => {
+        const operator = convertJsRelationonalOperator(op);
+        return new BinaryExpressionNode(operator, left, right, location());
+      }, left);
+    }
 
 concatenation
   = left:(additive / string)
     tail:(_+ "&" _+ right:(additive / string) { return right; })* {
-      // concatenation
+      return tail.reduce((left, right) => {
+        return new CallExpressionNode(
+          new MemberExpressionNode(
+            new CallExpressionNode(
+              new IdentifierNode("String", location()),
+              [left],
+              false,
+              location(),
+            ),
+            new IdentifierNode("concat", location()),
+            false,
+            false,
+          ),
+          [right],
+          false,
+          location(),
+        );
+      }, left);
     }
 
 additive
   = left:modulus
     tail:(_* op:("+" / "-") _* right:modulus { return { op, right }; })* {
-      // additive
+      return tail.reduce((left, { op, right }) => {
+        return new BinaryExpressionNode(op, left, right, location());
+      }, left);
     }
 
 modulus
   = left:multiplicative
-    tail:(_+ "Mod" _+ right:multiplicative { return right; })* { 
-      // mod 
-      }
+    tail:(_+ "Mod" _+ right:multiplicative { return right; })* {
+      return tail.reduce((left, right) => {
+        return new BinaryExpressionNode("%", left, right, location());
+      }, left);
+    }
 
 multiplicative
   = left:unary
     tail:(
       _* op:("*" / "/") _* right:multiplicative { return { op, right }; }
-    )* { 
-      // mul 
-      }
+    )* {
+      return tail.reduce((left, { op, right }) => {
+        return new BinaryExpressionNode(op, left, right, location());
+      }, left);
+    }
 
-unary = "-" _* expr:unary {
-  // unary
-} / exponation
+unary
+  = "-" _* expr:unary {
+      return new UnaryExpressionNode("-", true, expr, location());
+    }
+  / exponation
 
 exponation
-  = left:primary tail:(_+ "^" _+ right:primary { return right; })* { 
-    // exp 
+  = left:primary tail:(_+ "^" _+ right:primary { return right; })* {
+      return tail.reduce((left, { op, right }) => {
+        return new BinaryExpressionNode("**", left, right, location());
+      }, left);
     }
 
 primary
