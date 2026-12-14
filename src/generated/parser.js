@@ -186,23 +186,19 @@ function peg$parse(input, options) {
   const peg$e8 = peg$classExpectation(["\r", "\n"], false, false, false);
 
   function peg$f0(proc) {
-    console.log("program root");
     return new ProgramNode(proc, location());
   }
   function peg$f1(id, stmt) {
-    console.log("sub-procedure");
     return new FunctionDeclarationNode(id, false, false, false, [], new BlockStatement(stmt), location());
   }
   function peg$f2(int) {
     return new ExpressionStatementNode(int, location());
   }
   function peg$f3(str) {
-    console.log(`identifier: ${str}`);
     return new IdentifierNode(str, location());
   }
   function peg$f4(val) {
     const value = convertInt(val);
-    console.log(`integer: ${value}`);
     return new LiteralNode(value, location());
   }
   let peg$currPos = options.peg$currPos | 0;
