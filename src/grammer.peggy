@@ -62,7 +62,8 @@ subProcedure
 
 // statements
 statements
-  = variableDeclaration
+  = constantDeclaration
+  / variableDeclaration
   / print
   / nl
 
@@ -98,6 +99,21 @@ variableDeclaration
         declarators.push(declarator);
       }
       return new VariableDeclarationNode(declarators, "let", location());
+    }
+
+constantDeclaration
+  = _*
+    "Const"
+    _+
+    head:declarator
+    tail:(_* "," _* decl:declarator { return decl; })*
+    _*
+    br {
+      const declarators = [head];
+      for (const declarator of tail) {
+        declarators.push(declarator);
+      }
+      return new VariableDeclarationNode(declarators, "const", location());
     }
 
 declarator
