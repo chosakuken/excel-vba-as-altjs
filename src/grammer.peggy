@@ -48,25 +48,19 @@ subProcedure
     }
 
 // statements
-statements
-  = _* int:integer _* br {
-      return new ExpressionStatementNode(int, location());
-    }
-  / _* br
-
+statements = _* num:number _* br {
+    return new ExpressionStatementNode(num, location());
+}
+/ _* br;
 // Literal
 // 識別子（参考：https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#identifiers)
-identifier
-  = str:$([$_\p{ID_Start}] [$\p{ID_Continue}]*) {
-      return new IdentifierNode(str, location());
-    }
-
-integer
-  = val:$[0-9]+ {
-      const value = convertInt(val);
-      return new LiteralNode(value, location());
-    }
-
+identifier = str:$([$_\p{ID_Start}][$\p{ID_Continue}]*) {
+    return new IdentifierNode(str, location());
+}
+number = op:"-"? val:$[0-9]+ {
+    const value = op ? convertInt(val) * -1 : convertInt(val);
+    return new LiteralNode(value, location());
+}
 // 空白・改行
 ws = (_ / br)*
 
