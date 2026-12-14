@@ -23,6 +23,8 @@
     convertNumber,
     removeNullNode,
     convertJsRelationonalOperator,
+    createConcatenationNode,
+    createPrintNode,
   } from "../lib/util.ts";
 
 class peg$SyntaxError extends SyntaxError {
@@ -292,21 +294,7 @@ function peg$parse(input, options) {
     );
   }
   function peg$f2(expr) {
-    return new ExpressionStatementNode(
-      new CallExpressionNode(
-        new MemberExpressionNode(
-          new IdentifierNode("console", location()),
-          new IdentifierNode("log", location()),
-          false,
-          false,
-          location(),
-        ),
-        [expr],
-        false,
-        location(),
-      ),
-      location(),
-    );
+    return createPrintNode(expr, location());
   }
   function peg$f3(head, decl) {    return decl;  }
   function peg$f4(head, tail) {
@@ -366,24 +354,7 @@ function peg$parse(input, options) {
   }
   function peg$f19(left, right) {    return right;  }
   function peg$f20(left, tail) {
-    return tail.reduce((left, right) => {
-      return new CallExpressionNode(
-        new MemberExpressionNode(
-          new CallExpressionNode(
-            new IdentifierNode("String", location()),
-            [left],
-            false,
-            location(),
-          ),
-          new IdentifierNode("concat", location()),
-          false,
-          false,
-        ),
-        [right],
-        false,
-        location(),
-      );
-    }, left);
+    return createConcatenationNode(left, tail, location());
   }
   function peg$f21(left, op, right) {    return { op, right };  }
   function peg$f22(left, tail) {

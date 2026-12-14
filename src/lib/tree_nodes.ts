@@ -6,7 +6,7 @@ export interface Node {
   loc: SourceLocation | null;
 }
 
-interface SourceLocation {
+export interface SourceLocation {
   source: string | null;
   start: Position;
   end: Position;
@@ -28,7 +28,7 @@ export class ProgramNode implements Node {
   }
 }
 
-interface ExpressionNode extends Node {}
+export interface ExpressionNode extends Node {}
 interface StatementNode extends Node {}
 
 export class ExpressionStatementNode implements StatementNode {

@@ -18,6 +18,8 @@
     convertNumber,
     removeNullNode,
     convertJsRelationonalOperator,
+    createConcatenationNode,
+    createPrintNode,
   } from "../lib/util.ts";
 }}
 
@@ -71,21 +73,7 @@ statements
 
 print
   = _* "Debug.Print" _+ expr:expression _* br {
-      return new ExpressionStatementNode(
-        new CallExpressionNode(
-          new MemberExpressionNode(
-            new IdentifierNode("console", location()),
-            new IdentifierNode("log", location()),
-            false,
-            false,
-            location(),
-          ),
-          [expr],
-          false,
-          location(),
-        ),
-        location(),
-      );
+      return createPrintNode(expr, location());
     }
 
 variableDeclaration
@@ -197,24 +185,7 @@ relational
 concatenation
   = left:(additive / string)
     tail:(_+ "&" _+ right:(additive / string) { return right; })* {
-      return tail.reduce((left, right) => {
-        return new CallExpressionNode(
-          new MemberExpressionNode(
-            new CallExpressionNode(
-              new IdentifierNode("String", location()),
-              [left],
-              false,
-              location(),
-            ),
-            new IdentifierNode("concat", location()),
-            false,
-            false,
-          ),
-          [right],
-          false,
-          location(),
-        );
-      }, left);
+      return createConcatenationNode(left, tail, location());
     }
 
 additive
