@@ -1,4 +1,9 @@
 {{
+    import {
+        ProgramNode, FunctionDeclarationNode,
+        ExpressionStatementNode, BlockStatement,
+        IdentifierNode, LiteralNode
+    } from "../lib/tree_nodes.js";
     function convertInt(str) {
         return parseInt(str);
     }
@@ -7,22 +12,29 @@
 // Program
 program = proc:(procedures+) {
     console.log("program root");
+    return new ProgramNode(proc, location());
 }
 // procedures
 procedures = subProcedure;
-subProcedure = _* "Sub" _+ identifier _* "(" _* ")" _* br stmt:statements* _* "End" _+ "Sub" _* br? {
-    console.log("suv procedure");
+subProcedure = _* "Sub" _+ id:identifier _* "(" _* ")" _* br stmt:statements* _* "End" _+ "Sub" _* br? {
+    console.log("sub-procedure");
+    return new FunctionDeclarationNode(id, false, false, false, [], new BlockStatement(stmt), location());
 }
 // statements
-statements = _* integer _* br / _* br;
+statements = _* int:integer _* br {
+    return new ExpressionStatementNode(int, location());
+}
+/ _* br;
 // Literal
 // 識別子（参考：https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#identifiers)
 identifier = str:$([$_\p{ID_Start}][$\p{ID_Continue}]*) {
     console.log(`identifier: ${str}`);
+    return new IdentifierNode(str, location());
 }
 integer = val:$[0-9]+ {
     const value = convertInt(val);
     console.log(`integer: ${value}`);
+    return new LiteralNode(value, location());
 }
 // 空白・改行
 ws = (_ / br)*;

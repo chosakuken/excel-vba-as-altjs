@@ -4,6 +4,11 @@
 
 
 
+    import {
+        ProgramNode, FunctionDeclarationNode,
+        ExpressionStatementNode, BlockStatement,
+        IdentifierNode, LiteralNode
+    } from "../lib/tree_nodes.js";
     function convertInt(str) {
         return parseInt(str);
     }
@@ -182,16 +187,23 @@ function peg$parse(input, options) {
 
   function peg$f0(proc) {
     console.log("program root");
+    return new ProgramNode(proc, location());
   }
-  function peg$f1(stmt) {
-    console.log("suv procedure");
+  function peg$f1(id, stmt) {
+    console.log("sub-procedure");
+    return new FunctionDeclarationNode(id, false, false, false, [], new BlockStatement(stmt), location());
   }
-  function peg$f2(str) {
+  function peg$f2(int) {
+    return new ExpressionStatementNode(int, location());
+  }
+  function peg$f3(str) {
     console.log(`identifier: ${str}`);
+    return new IdentifierNode(str, location());
   }
-  function peg$f3(val) {
+  function peg$f4(val) {
     const value = convertInt(val);
     console.log(`integer: ${value}`);
+    return new LiteralNode(value, location());
   }
   let peg$currPos = options.peg$currPos | 0;
   let peg$savedPos = peg$currPos;
@@ -501,7 +513,7 @@ function peg$parse(input, options) {
                         s17 = null;
                       }
                       peg$savedPos = s0;
-                      s0 = peg$f1(s11);
+                      s0 = peg$f1(s4, s11);
                     } else {
                       peg$currPos = s0;
                       s0 = peg$FAILED;
@@ -562,8 +574,8 @@ function peg$parse(input, options) {
       }
       s4 = peg$parsebr();
       if (s4 !== peg$FAILED) {
-        s1 = [s1, s2, s3, s4];
-        s0 = s1;
+        peg$savedPos = s0;
+        s0 = peg$f2(s2);
       } else {
         peg$currPos = s0;
         s0 = peg$FAILED;
@@ -632,7 +644,7 @@ function peg$parse(input, options) {
     }
     if (s1 !== peg$FAILED) {
       peg$savedPos = s0;
-      s1 = peg$f2(s1);
+      s1 = peg$f3(s1);
     }
     s0 = s1;
 
@@ -666,7 +678,7 @@ function peg$parse(input, options) {
     }
     if (s1 !== peg$FAILED) {
       peg$savedPos = s0;
-      s1 = peg$f3(s1);
+      s1 = peg$f4(s1);
     }
     s0 = s1;
 
