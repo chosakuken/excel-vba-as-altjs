@@ -71,18 +71,30 @@ statements
         location(),
       );
     }
-  / _* num:number _* br { return new ExpressionStatementNode(num, location()); }
   / nl
 
 // Expression
-expression = number
+expression = literal
 
-// Literal
 // 識別子（参考：https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#identifiers)
 identifier
   = str:$([$_\p{ID_Start}] [$\p{ID_Continue}]*) {
       return new IdentifierNode(str, location());
     }
+
+// Literal
+literal
+  = boolean
+  / number
+  / string
+
+boolean
+  = val:("True" / "False") {
+      const value = val === "True";
+      return new LiteralNode(value, location());
+    }
+
+string = "\"" val:$[^"]* "\"" { return new LiteralNode(val, location()); }
 
 number
   = val:("-"? $[0-9]+ $("." [0-9]+)?) {
@@ -91,7 +103,8 @@ number
     }
 
 // 空白・改行
-nl = _* br { return null; } // 空行
+nl
+  = _* br { return null; } // 空行
 
 ws = (_ / br)*
 
