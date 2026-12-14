@@ -133,6 +133,26 @@ type BinaryOperator =
   | "instanceof"
   | "**";
 
+export class IfStatementNode implements StatementNode {
+  type: "IfStatement";
+  test: ExpressionNode;
+  consequent: StatementNode;
+  alternate: StatementNode | null;
+  loc: SourceLocation;
+  constructor(
+    test: ExpressionNode,
+    consequent: StatementNode,
+    alternate: StatementNode | null,
+    location: SourceLocation,
+  ) {
+    this.type = "IfStatement";
+    this.test = test;
+    this.consequent = consequent;
+    this.alternate = alternate;
+    this.loc = location;
+  }
+}
+
 interface DeclarationNode extends StatementNode {}
 
 export class BlockStatement implements StatementNode {

@@ -13,6 +13,7 @@
     VariableDeclaratorNode,
     VariableDeclarationNode,
     AssignmentExpressionNode,
+    IfStatementNode,
   } from "../lib/tree_nodes.js";
   import {
     convertNumber,
@@ -68,6 +69,7 @@ statements
   = constantDeclaration
   / variableDeclaration
   / print
+  / ifStatement
   / assignment
   / nl
 
@@ -130,6 +132,44 @@ type
   / "Single"
   / "String"
   / "Variant"
+
+ifStatement
+  = _*
+    "If"
+    _+
+    condition:expression
+    _*
+    "Then"
+    _*
+    br
+    stmt:statements
+    elif:(
+      _* "ElseIf" elifCondition:expression _* "Then" _* br elifStmt:statements {
+          return { elifCondition, elifStmt };
+        }
+    )*
+    el:(_* "Else" _* br elStmt:statements { return elStmt; })?
+    _*
+    "End"
+    _+
+    "If"
+    _*
+    br {
+      const alternate = elif.reduce((el, { elifCondition, elifStmt }) => {
+        new IfStatementNode(
+          elifCondition,
+          new BlockStatement(elifStmt),
+          el,
+          location(),
+        );
+      }, el);
+      return new IfStatementNode(
+        condition,
+        new BlockStatement(stmt),
+        alternate,
+        location(),
+      );
+    }
 
 assignment
   = _* id:identifier _* "=" _* expr:expression _* br {
