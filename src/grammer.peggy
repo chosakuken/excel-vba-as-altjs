@@ -10,6 +10,8 @@
     CallExpressionNode,
     BinaryExpressionNode,
     UnaryExpressionNode,
+    VariableDeclaratorNode,
+    VariableDeclarationNode,
   } from "../lib/tree_nodes.js";
   import {
     convertNumber,
@@ -60,6 +62,11 @@ subProcedure
 
 // statements
 statements
+  = variableDeclaration
+  / print
+  / nl
+
+print
   = _* "Debug.Print" _+ expr:expression _* br {
       return new ExpressionStatementNode(
         new CallExpressionNode(
@@ -77,11 +84,49 @@ statements
         location(),
       );
     }
-  / nl
+
+variableDeclaration
+  = _*
+    "Dim"
+    _+
+    head:declarator
+    tail:(_* "," _* decl:declarator { return decl; })*
+    _*
+    br {
+      const declarators = [head];
+      for (const declarator of tail) {
+        declarators.push(declarator);
+      }
+      return new VariableDeclarationNode(declarators, "let", location());
+    }
+
+declarator
+  = id:identifier
+    (_+ "As" _+ type)?
+    value:(_* "=" _* expr:expression { return expr; })? {
+      return new VariableDeclaratorNode(id, value, location());
+    }
+
+// 参考：https://learn.microsoft.com/ja-jp/office/vba/language/reference/user-interface-help/data-type-summary
+type
+  = "Booolean"
+  / "Byte"
+  / "Collection"
+  / "Date"
+  / "Decimal"
+  / "Dictionary"
+  / "Double"
+  / "Integer"
+  / "LongLong"
+  / "LongPtr"
+  / "Long"
+  / "Object"
+  / "Single"
+  / "String"
+  / "Variant"
 
 // Expression
-expression
-  = logicalXOR;
+expression = logicalXOR
 
 logicalXOR
   = left:logicalOR tail:(_+ "Xor" _+ right:logicalOR { return right; })* {
@@ -164,9 +209,7 @@ modulus
 
 multiplicative
   = left:unary
-    tail:(
-      _* op:("*" / "/") _* right:unary { return { op, right }; }
-    )* {
+    tail:(_* op:("*" / "/") _* right:unary { return { op, right }; })* {
       return tail.reduce((left, { op, right }) => {
         return new BinaryExpressionNode(op, left, right, location());
       }, left);
