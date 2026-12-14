@@ -1,15 +1,10 @@
 {{
-  import {
-    ProgramNode,
-    FunctionDeclarationNode,
-    ExpressionStatementNode,
-    BlockStatement,
-    IdentifierNode,
-    LiteralNode,
-  } from "../lib/tree_nodes.js";
-  function convertInt(str) {
-    return parseInt(str);
-  }
+    import {
+        ProgramNode, FunctionDeclarationNode,
+        ExpressionStatementNode, BlockStatement,
+        IdentifierNode, LiteralNode
+    } from "../lib/tree_nodes.js";
+    import { convertNumber } from "../lib/util.ts";
 }}
 
 // Program
@@ -57,8 +52,9 @@ statements = _* num:number _* br {
 identifier = str:$([$_\p{ID_Start}][$\p{ID_Continue}]*) {
     return new IdentifierNode(str, location());
 }
-number = op:"-"? val:$[0-9]+ {
-    const value = op ? convertInt(val) * -1 : convertInt(val);
+number = val:("-"? $[0-9]+ $("."[0-9]+)?) {
+    console.log(val);
+    const value = convertNumber(val);
     return new LiteralNode(value, location());
 }
 // 空白・改行
