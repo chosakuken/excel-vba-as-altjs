@@ -4,14 +4,17 @@
 
 
 
-    import {
-        ProgramNode, FunctionDeclarationNode,
-        ExpressionStatementNode, BlockStatement,
-        IdentifierNode, LiteralNode,
-        MemberExpressionNode,
-        CallExpressionNode
-    } from "../lib/tree_nodes.js";
-    import { convertNumber, removeNullNode } from "../lib/util.ts";
+  import {
+    ProgramNode,
+    FunctionDeclarationNode,
+    ExpressionStatementNode,
+    BlockStatement,
+    IdentifierNode,
+    LiteralNode,
+    MemberExpressionNode,
+    CallExpressionNode,
+  } from "../lib/tree_nodes.js";
+  import { convertNumber, removeNullNode } from "../lib/util.ts";
 
 class peg$SyntaxError extends SyntaxError {
   constructor(message, expected, found, location) {
@@ -197,28 +200,34 @@ function peg$parse(input, options) {
   }
   function peg$f1(id, stmt) {
     const statements = removeNullNode(stmt);
-    return new FunctionDeclarationNode(id, false, false, false, [], new BlockStatement(statements), location());
+    return new FunctionDeclarationNode(
+      id,
+      false,
+      false,
+      false,
+      [],
+      new BlockStatement(statements),
+      location(),
+    );
   }
   function peg$f2(expr) {
     return new ExpressionStatementNode(
-        new CallExpressionNode(
-            new MemberExpressionNode(
-                new IdentifierNode("console", location()),
-                new IdentifierNode("log", location()),
-                false,
-                false,
-                location()
-            ),
-            [expr],
-            false,
-            location()
+      new CallExpressionNode(
+        new MemberExpressionNode(
+          new IdentifierNode("console", location()),
+          new IdentifierNode("log", location()),
+          false,
+          false,
+          location(),
         ),
-        location()
+        [expr],
+        false,
+        location(),
+      ),
+      location(),
     );
   }
-  function peg$f3(num) {
-    return new ExpressionStatementNode(num, location());
-  }
+  function peg$f3(num) {    return new ExpressionStatementNode(num, location());  }
   function peg$f4(str) {
     return new IdentifierNode(str, location());
   }
@@ -226,9 +235,7 @@ function peg$parse(input, options) {
     const value = convertNumber(val);
     return new LiteralNode(value, location());
   }
-  function peg$f6() {
-    return null;
-  }
+  function peg$f6() {    return null;  }
   let peg$currPos = options.peg$currPos | 0;
   let peg$savedPos = peg$currPos;
   const peg$posDetailsCache = [{ line: 1, column: 1 }];
