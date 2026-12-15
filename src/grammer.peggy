@@ -217,7 +217,7 @@ forStatement
         new AssignmentExpressionNode(id, start, location()),
         new BinaryExpressionNode(stepNode.value >= 0 ? "<=" : ">=", id, end),
         stepNode.expr,
-        new BlockStatement(stmt, location()),
+        new BlockStatement(statements, location()),
         location(),
       );
     }

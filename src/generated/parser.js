@@ -305,9 +305,7 @@ function peg$parse(input, options) {
     const statements = removeNullNode(proc);
     return new ProgramNode(statements, location());
   }
-  function peg$f1() {
-    return null;
-  }
+  function peg$f1() {    return null;  }
   function peg$f2(id, stmt) {
     const statements = removeNullNode(stmt);
     return new FunctionDeclarationNode(
@@ -375,7 +373,7 @@ function peg$parse(input, options) {
       new AssignmentExpressionNode(id, start, location()),
       new BinaryExpressionNode(stepNode.value >= 0 ? "<=" : ">=", id, end),
       stepNode.expr,
-      new BlockStatement(stmt, location()),
+      new BlockStatement(statements, location()),
       location(),
     );
   }
