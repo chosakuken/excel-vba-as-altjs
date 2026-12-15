@@ -204,7 +204,7 @@ forStatement
     stmt:statements*
     _*
     "Next"
-    (_+ identifier)
+    (_+ identifier)?
     _*
     br {
       const statements = removeNullNode(stmt);
