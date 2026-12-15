@@ -125,7 +125,7 @@ declarator
 
 // 参考：https://learn.microsoft.com/ja-jp/office/vba/language/reference/user-interface-help/data-type-summary
 type
-  = "Booolean"
+  = "Boolean"
   / "Byte"
   / "Collection"
   / "Date"

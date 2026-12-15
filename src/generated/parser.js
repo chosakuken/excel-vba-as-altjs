@@ -196,7 +196,7 @@ function peg$parse(input, options) {
   const peg$c8 = "Const";
   const peg$c9 = "As";
   const peg$c10 = "=";
-  const peg$c11 = "Booolean";
+  const peg$c11 = "Boolean";
   const peg$c12 = "Byte";
   const peg$c13 = "Collection";
   const peg$c14 = "Date";
@@ -255,7 +255,7 @@ function peg$parse(input, options) {
   const peg$e9 = peg$literalExpectation("Const", false);
   const peg$e10 = peg$literalExpectation("As", false);
   const peg$e11 = peg$literalExpectation("=", false);
-  const peg$e12 = peg$literalExpectation("Booolean", false);
+  const peg$e12 = peg$literalExpectation("Boolean", false);
   const peg$e13 = peg$literalExpectation("Byte", false);
   const peg$e14 = peg$literalExpectation("Collection", false);
   const peg$e15 = peg$literalExpectation("Date", false);
@@ -1266,9 +1266,9 @@ function peg$parse(input, options) {
   function peg$parsetype() {
     let s0;
 
-    if (input.substr(peg$currPos, 8) === peg$c11) {
+    if (input.substr(peg$currPos, 7) === peg$c11) {
       s0 = peg$c11;
-      peg$currPos += 8;
+      peg$currPos += 7;
     } else {
       s0 = peg$FAILED;
       if (peg$silentFails === 0) { peg$fail(peg$e12); }
