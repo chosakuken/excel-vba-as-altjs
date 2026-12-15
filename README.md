@@ -1,1 +1,142 @@
+---
+title: "excel-vba-as-altjs"
+created_at: "2026-12-15"
+updated_at: "2026-12-15"
+timezone: "Asia/Tokyo"
+language: "ja"
+generated_by:
+  agent: "OpenAI Codex"
+  model: "GPT-6"
+document_basis: "記載日時点のリポジトリ実装と公式リファレンス"
+external_source_policy:
+  - "https://learn.microsoft.com/"
+  - "https://developer.mozilla.org/"
+---
+
 # excel-vba-as-altjs
+
+Excel VBA の一部の構文を JavaScript に変換する、開発中のトランスパイラです。UTF-8 のソースファイルを読み込み、構文解析で得た AST（ESTree 形式）から JavaScript を生成します。CLI 名は `eves` です。
+
+Excel の実行環境やオブジェクトモデルは実装していません。`.xlsm` などのブックを直接読み込んだり、セルやワークシートを操作したりする機能はありません。対応範囲は [文法定義](src/grammer.peggy) と [変換処理](src/lib/util.ts) に基づきます。
+
+## セットアップと使い方
+
+Node.js と npm が必要です。以下のビルド・サンプル実行は Node.js `v24.18.0`、npm `12.2.3` で確認しています。依存関係は [package-lock.json](package-lock.json) に記録されています。
+
+リポジトリのルートで実行します。
+
+```sh
+npm ci
+npm run build
+```
+
+次の内容を UTF-8 の `example.bas` として保存します。
+
+```vb
+Sub Main()
+  Dim i As Integer
+  For i = 1 To 3
+    Debug.Print "count: " & i
+  Next i
+End Sub
+```
+
+変換コマンドは次のとおりです。
+
+```sh
+node dist/index.mjs example.bas -o output.js
+```
+
+生成結果：
+
+```js
+function main() {
+  let i;
+  for (i = 1; i <= 3; i = i + 1) {
+    console.log(String("count: ").concat(i));
+  }
+}
+```
+
+プロシージャ名や変数名は小文字になります。生成されるのは関数定義なので、実行するには `output.js` の末尾に `main();` を追加し、`node output.js` を実行します。
+
+```text
+count: 1
+count: 2
+count: 3
+```
+
+CLI の引数・オプションは [src/index.ts](src/index.ts) で定義しています。
+
+| 引数・オプション | 動作 |
+| --- | --- |
+| `<source>` | 入力ソースファイルのパス（必須） |
+| `-o, --output <outFile>` | 出力先。省略時は `output.js`。既存ファイルは上書きされます |
+| `--dump` | AST を JSON 形式でコンソールに表示。JavaScript の生成・ファイル出力は行いません |
+| `-h, --help` | ヘルプを表示 |
+
+```sh
+npm start -- example.bas -o output.js
+node dist/index.mjs example.bas --dump
+```
+
+`--dump` の表示には処理ログも含まれるため、標準出力全体が JSON になるわけではありません。読み込み・構文解析・コード生成・書き込みの失敗時には終了コード `1` で終了します。
+
+## 現在の変換範囲
+
+以下は実装上の変換規則です。VBA 全体との互換性や、すべての式の組み合わせで同じ動作になることを保証するものではありません。
+
+| 入力構文 | 生成される JavaScript |
+| --- | --- |
+| 引数なしの `Sub ... End Sub` | 引数なしの関数定義 |
+| `Dim` / `Const` | `let` / `const`。カンマ区切りの複数宣言を解析 |
+| 変数への代入 | `=` による代入 |
+| `Debug.Print 式` | `console.log(式)` |
+| 複数行の `If / ElseIf / Else / End If` | `if / else if / else` |
+| `For ... To ... [Step ...] / Next` | `for`。省略時の増分は `1`、負の増分にも対応 |
+| `+`、`-`、`*`、`/`、`Mod`、`^` | `+`、`-`、`*`、`/`、`%`、`**` |
+| 比較の `=`、`<>`、`<`、`<=`、`>`、`>=` | `===`、`!==`、`<`、`<=`、`>`、`>=` |
+| `And`、`Or`、`Not`、`Xor` | `&&`、`||`、`!`、`^` |
+| 文字列連結の `&` | `String(左辺).concat(右辺)` |
+| 数値、文字列、`True` / `False`、識別子 | 対応するリテラル・識別子 |
+
+VBA の宣言構文は [Microsoft Learn の Dim 文](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/dim-statement)、ループの構文と増分の規則は [For...Next 文](https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/fornext-statement) を参照してください。これらの資料にある機能のすべてを本ツールが実装しているわけではありません。
+
+比較の変換先である `===` は、異なる型の値を等しいと扱いません（[MDN: 厳密等価演算子](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality)）。文字列連結には、引数を文字列に変換して連結する [String.prototype.concat()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/concat) を利用しています。
+
+## 制約と注意点
+
+- キーワードは文法に記載された大文字・小文字で書く必要があります。たとえば `Sub`、`Dim`、`Debug.Print` を使用します。識別子は小文字に変換されます。
+- 文は改行で区切ります。比較演算子、`&`、`^` などは前後に空白が必要です。例：`i <= 3`、`"count: " & i`。
+- `As Integer` などの型注釈は解析後に捨てられます。型チェックや VBA の型に応じた初期値設定は行いません。現在の文法では `Boolean` が `Booolean` と誤記されており、`As Boolean` は解析できません。
+- `Const` には初期値を指定してください。文法は初期値なしの宣言も受け付けますが、有効な JavaScript になりません。
+- `Step` の式は変換時に JavaScript の `Function` コンストラクタで評価します。VBA 内の変数に依存する増分には対応していません。ループ変数は事前に `Dim` で宣言してください。
+- `And` / `Or` / `Not` / `Xor` は上表の演算子へ直接置き換えるため、VBA の論理演算やビット演算の意味を完全には再現しません。
+- `Function`、引数付き `Sub`、プロシージャ呼び出し、配列、`Do` / `While`、`For Each`、`Exit For`、`Option Explicit`、コメント、行継続、Excel オブジェクトへのアクセスは未対応です。
+- 文字列内の二重引用符のエスケープや、文字列を含む任意の式の組み合わせにも未対応のものがあります。
+
+詳細な受理構文は [src/grammer.peggy](src/grammer.peggy) を確認してください。
+
+## 開発
+
+処理の流れは「ファイル読み込み → Peggy による構文解析 → ESTree 形式の AST → astring による JavaScript 生成 → ファイル出力」です。
+
+| ファイル | 役割 |
+| --- | --- |
+| [src/index.ts](src/index.ts) | CLI と入出力、解析・生成の呼び出し |
+| [src/grammer.peggy](src/grammer.peggy) | 入力文法と AST の組み立て |
+| [src/generated/parser.js](src/generated/parser.js) | 文法から生成されたパーサー |
+| [src/lib/tree_nodes.ts](src/lib/tree_nodes.ts) | AST ノードの定義 |
+| [src/lib/util.ts](src/lib/util.ts) | 演算子・文字列連結・ループ増分などの変換 |
+| [package.json](package.json) | 依存パッケージと開発コマンド |
+
+文法を変更した場合は、パーサーを再生成してからビルドします。`npm run build` だけではパーサーは再生成されません。
+
+```sh
+npm run generate
+npm run build
+```
+
+`npm run lint` で lint と書式を確認し、`npm run lint:fix` で書式整形と自動修正を実行できます。現時点で自動テストは未整備で、`npm test` は未実装を示すメッセージを表示して失敗します。
+
+ライセンス本文は [LICENSE](LICENSE)（MIT）を参照してください。ただし、現時点の `package.json` の `license` は `ISC` となっており、記載が一致していません。

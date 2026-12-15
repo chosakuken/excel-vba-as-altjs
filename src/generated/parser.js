@@ -338,7 +338,8 @@ function peg$parse(input, options) {
   function peg$f9(condition, stmt, elifCondition, elifStmt) {    return { elifCondition, elifStmt };  }
   function peg$f10(condition, stmt, elif, elStmt) {    return elStmt;  }
   function peg$f11(condition, stmt, elif, el) {
-    const alternate = elif.reduce(
+    const elifNodes = elif.reverse();
+    const alternate = elifNodes.reduce(
       (el, { elifCondition, elifStmt }) => {
         const elifStatements = removeNullNode(elifStmt);
         return new IfStatementNode(
@@ -1778,21 +1779,19 @@ function peg$parse(input, options) {
                             peg$currPos = s19;
                             s19 = peg$FAILED;
                           }
-                          if (s19 !== peg$FAILED) {
-                            s20 = [];
-                            for (;;) {
-                              s21 = peg$parse_();
-                              if (s21 === peg$FAILED) { break; }
-                              s20.push(s21);
-                            }
-                            s21 = peg$parsebr();
-                            if (s21 !== peg$FAILED) {
-                              peg$savedPos = s0;
-                              s0 = peg$f13(s4, s8, s12, s13, s16);
-                            } else {
-                              peg$currPos = s0;
-                              s0 = peg$FAILED;
-                            }
+                          if (s19 === peg$FAILED) {
+                            s19 = null;
+                          }
+                          s20 = [];
+                          for (;;) {
+                            s21 = peg$parse_();
+                            if (s21 === peg$FAILED) { break; }
+                            s20.push(s21);
+                          }
+                          s21 = peg$parsebr();
+                          if (s21 !== peg$FAILED) {
+                            peg$savedPos = s0;
+                            s0 = peg$f13(s4, s8, s12, s13, s16);
                           } else {
                             peg$currPos = s0;
                             s0 = peg$FAILED;
