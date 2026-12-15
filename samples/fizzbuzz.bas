@@ -2,6 +2,7 @@ Attribute VB_Name = "Module2"
 Sub WhileFizzBuzz()
     Dim i As Integer
     Const n As Integer = 30
+    i = 1
     Do While i <= n
         If i Mod 15 = 0 Then
             Debug.Print "FizzBuzz"
