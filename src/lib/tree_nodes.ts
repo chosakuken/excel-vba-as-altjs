@@ -153,6 +153,23 @@ export class IfStatementNode implements StatementNode {
   }
 }
 
+export class WhileStatementNode implements StatementNode {
+  type: "WhileStatement";
+  test: ExpressionNode;
+  body: StatementNode;
+  loc: SourceLocation;
+  constructor(
+    test: ExpressionNode,
+    body: StatementNode,
+    location: SourceLocation,
+  ) {
+    this.type = "WhileStatement";
+    this.test = test;
+    this.body = body;
+    this.loc = location;
+  }
+}
+
 export class ForStatementNode implements StatementNode {
   type: "ForStatement";
   init: VariableDeclarationNode | ExpressionNode | null;
