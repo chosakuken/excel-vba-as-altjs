@@ -338,7 +338,8 @@ function peg$parse(input, options) {
   function peg$f9(condition, stmt, elifCondition, elifStmt) {    return { elifCondition, elifStmt };  }
   function peg$f10(condition, stmt, elif, elStmt) {    return elStmt;  }
   function peg$f11(condition, stmt, elif, el) {
-    const alternate = elif.reduce(
+    const elifNodes = elif.reverse();
+    const alternate = elifNodes.reduce(
       (el, { elifCondition, elifStmt }) => {
         const elifStatements = removeNullNode(elifStmt);
         return new IfStatementNode(

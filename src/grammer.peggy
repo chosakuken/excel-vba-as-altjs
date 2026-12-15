@@ -164,7 +164,8 @@ ifStatement
     "If"
     _*
     br {
-      const alternate = elif.reduce(
+      const elifNodes = elif.reverse();
+      const alternate = elifNodes.reduce(
         (el, { elifCondition, elifStmt }) => {
           const elifStatements = removeNullNode(elifStmt);
           return new IfStatementNode(
