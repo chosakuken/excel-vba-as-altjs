@@ -28,10 +28,13 @@
 
 // Program
 program
-  = proc:(procedures / nl)+ {
+  = proc:(attribute / procedures / nl)+ {
       const statements = removeNullNode(proc);
       return new ProgramNode(statements, location());
     }
+
+// Attributes（エクスポートした時の先頭行無視）
+attribute = _* "attribute"i [^\r\n]* br { return null; }
 
 // procedures
 procedures = subProcedure
@@ -214,7 +217,7 @@ forStatement
         new AssignmentExpressionNode(id, start, location()),
         new BinaryExpressionNode(stepNode.value >= 0 ? "<=" : ">=", id, end),
         stepNode.expr,
-        new BlockStatement(stmt, location()),
+        new BlockStatement(statements, location()),
         location(),
       );
     }
@@ -345,6 +348,8 @@ nl
 
 ws = (_ / br)*
 
-_ = [ \t]+
+_
+  = "'" [^\r\n]*
+  / [ \t]+
 
 br = [\r\n]+

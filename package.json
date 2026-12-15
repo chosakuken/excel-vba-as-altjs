@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "bin": {
-    "eves": "./dist/index.mjs"
+    "macript": "./dist/index.mjs"
   },
   "scripts": {
     "fix": "prettier -w src/ && prettier -w --plugin prettier-plugin-pegjs src/**/*.peggy",

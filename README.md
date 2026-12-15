@@ -1,5 +1,5 @@
 ---
-title: "excel-vba-as-altjs"
+title: "macript (excel-vba-as-altjs)"
 created_at: "2026-12-15"
 updated_at: "2026-12-15"
 timezone: "Asia/Tokyo"
@@ -13,9 +13,9 @@ external_source_policy:
   - "https://developer.mozilla.org/"
 ---
 
-# excel-vba-as-altjs
+# macript (excel-vba-as-altjs)
 
-Excel VBA の一部の構文を JavaScript に変換する、開発中のトランスパイラです。UTF-8 のソースファイルを読み込み、構文解析で得た AST（ESTree 形式）から JavaScript を生成します。CLI 名は `eves` です。
+Excel VBA の一部の構文を JavaScript に変換する、開発中のトランスパイラです。UTF-8 のソースファイルを読み込み、構文解析で得た AST（ESTree 形式）から JavaScript を生成します。CLI 名は `macript`、リポジトリ・npm パッケージ名は `excel-vba-as-altjs` です。
 
 Excel の実行環境やオブジェクトモデルは実装していません。`.xlsm` などのブックを直接読み込んだり、セルやワークシートを操作したりする機能はありません。対応範囲は [文法定義](src/grammer.peggy) と [変換処理](src/lib/util.ts) に基づきます。
 
@@ -33,13 +33,18 @@ npm run build
 次の内容を UTF-8 の `example.bas` として保存します。
 
 ```vb
+Attribute VB_Name = "Module1"
 Sub Main()
   Dim i As Integer
   For i = 1 To 3
-    Debug.Print "count: " & i
+    ' カウンターを表示
+    Debug.Print "count: " & i ' 行末コメントも読み飛ばします
+
   Next i
 End Sub
 ```
+
+トップレベルの `Attribute` 行と、アポストロフィ（`'`）から行末までのコメントは読み飛ばします。Excel からエクスポートした `.bas` ファイルも、UTF-8 で保存され、本文が対応構文の範囲内であれば入力できます。文字コードの自動判定・変換は行いません。
 
 変換コマンドは次のとおりです。
 
@@ -66,6 +71,14 @@ count: 2
 count: 3
 ```
 
+付属の [FizzBuzz サンプル](samples/fizzbuzz.bas) は、`Attribute` 行、`For`、`If / ElseIf / Else` を使って 1 から 30 までを処理します。
+
+```sh
+node dist/index.mjs samples/fizzbuzz.bas -o fizzbuzz.js
+```
+
+生成された `fizzbuzz.js` の末尾に `fizzbuzz();` を追加して `node fizzbuzz.js` を実行すると、3 の倍数は `Fizz`、5 の倍数は `Buzz`、15 の倍数は `FizzBuzz` と表示されます。
+
 CLI の引数・オプションは [src/index.ts](src/index.ts) で定義しています。
 
 | 引数・オプション | 動作 |
@@ -88,6 +101,8 @@ node dist/index.mjs example.bas --dump
 
 | 入力構文 | 生成される JavaScript |
 | --- | --- |
+| トップレベルの `Attribute ...` 行 | 読み飛ばし（出力なし） |
+| `'` によるコメント、空行 | 読み飛ばし（`For` の本体内も対応） |
 | 引数なしの `Sub ... End Sub` | 引数なしの関数定義 |
 | `Dim` / `Const` | `let` / `const`。カンマ区切りの複数宣言を解析 |
 | 変数への代入 | `=` による代入 |
@@ -106,13 +121,14 @@ VBA の宣言構文は [Microsoft Learn の Dim 文](https://learn.microsoft.com
 
 ## 制約と注意点
 
-- キーワードは文法に記載された大文字・小文字で書く必要があります。たとえば `Sub`、`Dim`、`Debug.Print` を使用します。識別子は小文字に変換されます。
+- キーワードは文法に記載された大文字・小文字で書く必要があります。たとえば `Sub`、`Dim`、`Debug.Print` を使用します。ただし、読み飛ばす `Attribute` は大文字・小文字を区別しません。識別子は小文字に変換されます。
+- `Attribute` 行はプロシージャの外側でのみ読み飛ばします。コメントは `'` による行全体・行末コメントに対応し、生成コードには残りません。`Rem` によるコメントは未対応です。`Attribute` 行とコメントだけの行は末尾に改行を付けてください。
 - 文は改行で区切ります。比較演算子、`&`、`^` などは前後に空白が必要です。例：`i <= 3`、`"count: " & i`。
 - `As Integer` などの型注釈は解析後に捨てられます。型チェックや VBA の型に応じた初期値設定は行いません。現在の文法では `Boolean` が `Booolean` と誤記されており、`As Boolean` は解析できません。
 - `Const` には初期値を指定してください。文法は初期値なしの宣言も受け付けますが、有効な JavaScript になりません。
 - `Step` の式は変換時に JavaScript の `Function` コンストラクタで評価します。VBA 内の変数に依存する増分には対応していません。ループ変数は事前に `Dim` で宣言してください。
 - `And` / `Or` / `Not` / `Xor` は上表の演算子へ直接置き換えるため、VBA の論理演算やビット演算の意味を完全には再現しません。
-- `Function`、引数付き `Sub`、プロシージャ呼び出し、配列、`Do` / `While`、`For Each`、`Exit For`、`Option Explicit`、コメント、行継続、Excel オブジェクトへのアクセスは未対応です。
+- `Function`、引数付き `Sub`、プロシージャ呼び出し、配列、`Do` / `While`、`For Each`、`Exit For`、`Option Explicit`、行継続、Excel オブジェクトへのアクセスは未対応です。
 - 文字列内の二重引用符のエスケープや、文字列を含む任意の式の組み合わせにも未対応のものがあります。
 
 詳細な受理構文は [src/grammer.peggy](src/grammer.peggy) を確認してください。
@@ -129,6 +145,7 @@ VBA の宣言構文は [Microsoft Learn の Dim 文](https://learn.microsoft.com
 | [src/lib/tree_nodes.ts](src/lib/tree_nodes.ts) | AST ノードの定義 |
 | [src/lib/util.ts](src/lib/util.ts) | 演算子・文字列連結・ループ増分などの変換 |
 | [package.json](package.json) | 依存パッケージと開発コマンド |
+| [samples/fizzbuzz.bas](samples/fizzbuzz.bas) | `Attribute` 行を含む FizzBuzz の入力例 |
 
 文法を変更した場合は、パーサーを再生成してからビルドします。`npm run build` だけではパーサーは再生成されません。
 
@@ -139,4 +156,4 @@ npm run build
 
 `npm run lint` で lint と書式を確認し、`npm run lint:fix` で書式整形と自動修正を実行できます。現時点で自動テストは未整備で、`npm test` は未実装を示すメッセージを表示して失敗します。
 
-ライセンス本文は [LICENSE](LICENSE)（MIT）を参照してください。ただし、現時点の `package.json` の `license` は `ISC` となっており、記載が一致していません。
+ライセンスは MIT です。本文は [LICENSE](LICENSE) を参照してください。
