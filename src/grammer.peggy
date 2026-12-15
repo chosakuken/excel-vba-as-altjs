@@ -14,6 +14,7 @@
     VariableDeclarationNode,
     AssignmentExpressionNode,
     IfStatementNode,
+    ForStatementNode
   } from "../lib/tree_nodes.js";
   import {
     convertNumber,
@@ -21,6 +22,7 @@
     convertJsRelationonalOperator,
     createConcatenationNode,
     createPrintNode,
+    evalUpdateNode,
   } from "../lib/util.ts";
 }}
 
@@ -196,7 +198,7 @@ forStatement
     "To"
     _+
     end:expression
-    step:(_+ "Step" _+ stepExpr:expression { return stepExpr; })?
+    step:(_+ "Step" _+ stepExpr:number { return stepExpr; })?
     _*
     br
     stmt:statements*
@@ -206,10 +208,11 @@ forStatement
     _*
     br {
       const statements = removeNullNode(stmt);
+      const stepNode = evalUpdateNode(id, step, location());
       return new ForStatementNode(
         new AssignmentExpressionNode(id, start, location()),
-        // test（保留)
-        // update（保留）
+        new BinaryExpressionNode(stepNode.value >= 0 ? "<=" : ">=", id, end),
+        stepNode.expr,
         new BlockStatement(stmt, location()),
         location(),
       );

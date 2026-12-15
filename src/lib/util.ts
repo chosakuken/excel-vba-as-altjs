@@ -1,7 +1,11 @@
+import { generate } from "astring";
 import {
+  AssignmentExpressionNode,
+  BinaryExpressionNode,
   CallExpressionNode,
   ExpressionStatementNode,
   IdentifierNode,
+  LiteralNode,
   MemberExpressionNode,
   type ExpressionNode,
   type Node,
@@ -84,4 +88,41 @@ export function createPrintNode(
     ),
     location,
   );
+}
+
+export function evalUpdateNode(
+  id: IdentifierNode,
+  step: ExpressionNode | null,
+  location: SourceLocation,
+) {
+  const stepValue = step ? new Function(`return ${generate(step)}`)() : 1;
+  if (stepValue >= 0) {
+    return {
+      value: stepValue,
+      expr: new AssignmentExpressionNode(
+        id,
+        new BinaryExpressionNode(
+          "+",
+          id,
+          new LiteralNode(stepValue, location),
+          location,
+        ),
+        location,
+      ),
+    };
+  } else {
+    return {
+      value: stepValue,
+      expr: new AssignmentExpressionNode(
+        id,
+        new BinaryExpressionNode(
+          "-",
+          id,
+          new LiteralNode(stepValue * -1, location),
+          location,
+        ),
+        location,
+      ),
+    };
+  }
 }

@@ -19,6 +19,7 @@
     VariableDeclarationNode,
     AssignmentExpressionNode,
     IfStatementNode,
+    ForStatementNode
   } from "../lib/tree_nodes.js";
   import {
     convertNumber,
@@ -26,6 +27,7 @@
     convertJsRelationonalOperator,
     createConcatenationNode,
     createPrintNode,
+    evalUpdateNode,
   } from "../lib/util.ts";
 
 class peg$SyntaxError extends SyntaxError {
@@ -359,10 +361,11 @@ function peg$parse(input, options) {
   function peg$f12(id, start, end, stepExpr) {    return stepExpr;  }
   function peg$f13(id, start, end, step, stmt) {
     const statements = removeNullNode(stmt);
+    const stepNode = evalUpdateNode(id, step, location());
     return new ForStatementNode(
       new AssignmentExpressionNode(id, start, location()),
-      // test（保留)
-      // update（保留）
+      new BinaryExpressionNode(stepNode.value >= 0 ? "<=" : ">=", id, end),
+      stepNode.expr,
       new BlockStatement(stmt, location()),
       location(),
     );
@@ -1701,7 +1704,7 @@ function peg$parse(input, options) {
                             s16 = peg$FAILED;
                           }
                           if (s16 !== peg$FAILED) {
-                            s17 = peg$parselogicalXOR();
+                            s17 = peg$parsenumber();
                             if (s17 !== peg$FAILED) {
                               peg$savedPos = s13;
                               s13 = peg$f12(s4, s8, s12, s17);
