@@ -153,6 +153,29 @@ export class IfStatementNode implements StatementNode {
   }
 }
 
+export class ForStatementNode implements StatementNode {
+  type: "ForStatement";
+  init: VariableDeclarationNode | ExpressionNode | null;
+  test: ExpressionNode | null;
+  update: ExpressionNode | null;
+  body: StatementNode;
+  loc: SourceLocation;
+  constructor(
+    init: VariableDeclarationNode | ExpressionNode | null,
+    test: ExpressionNode | null,
+    update: ExpressionNode | null,
+    body: StatementNode,
+    location: SourceLocation,
+  ) {
+    this.type = "ForStatement";
+    this.init = init;
+    this.test = test;
+    this.update = update;
+    this.body = body;
+    this.loc = location;
+  }
+}
+
 interface DeclarationNode extends StatementNode {}
 
 export class BlockStatement implements StatementNode {
