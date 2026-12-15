@@ -28,10 +28,15 @@
 
 // Program
 program
-  = proc:(procedures / nl)+ {
+  = proc:(attribute / procedures / nl)+ {
       const statements = removeNullNode(proc);
       return new ProgramNode(statements, location());
     }
+
+// Attributes（エクスポートした時の先頭行無視）
+attribute = _* "attribute"i [^\r\n]* br {
+  return null;
+}
 
 // procedures
 procedures = subProcedure
