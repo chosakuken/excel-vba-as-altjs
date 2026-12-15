@@ -164,18 +164,20 @@ ifStatement
     br {
       const alternate = elif.reduce(
         (el, { elifCondition, elifStmt }) => {
+          const elifStatements = removeNullNode(elifStmt);
           return new IfStatementNode(
             elifCondition,
-            new BlockStatement(elifStmt, location()),
+            new BlockStatement(elifStatements, location()),
             el,
             location(),
           );
         },
-        el ? new BlockStatement(el, location()) : null,
+        el ? new BlockStatement(removeNullNode(el), location()) : null,
       );
+      const statements = removeNullNode(stmt);
       return new IfStatementNode(
         condition,
-        new BlockStatement(stmt, location()),
+        new BlockStatement(statements, location()),
         alternate,
         location(),
       );
@@ -203,6 +205,7 @@ forStatement
     (_+ identifier)
     _*
     br {
+      const statements = removeNullNode(stmt);
       return new ForStatementNode(
         new AssignmentExpressionNode(id, start, location()),
         // test（保留)

@@ -12,7 +12,10 @@ export function convertNumber(str: (string | null)[]) {
   return parseFloat(str.join(""));
 }
 
-export function removeNullNode(nodeArray: (Node | null)[]) {
+export function removeNullNode(nodeArray: (Node | null)[] | null) {
+  if (nodeArray === null) {
+    return [];
+  }
   return nodeArray.filter((node) => node !== null);
 }
 
