@@ -34,9 +34,7 @@ program
     }
 
 // Attributes（エクスポートした時の先頭行無視）
-attribute = _* "attribute"i [^\r\n]* br {
-  return null;
-}
+attribute = _* "attribute"i [^\r\n]* br { return null; }
 
 // procedures
 procedures = subProcedure
@@ -350,6 +348,8 @@ nl
 
 ws = (_ / br)*
 
-_ = [ \t]+
+_
+  = "'" [^\r\n]*
+  / [ \t]+
 
 br = [\r\n]+
