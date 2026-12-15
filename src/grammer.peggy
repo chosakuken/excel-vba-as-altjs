@@ -14,7 +14,7 @@
     VariableDeclarationNode,
     AssignmentExpressionNode,
     IfStatementNode,
-    ForStatementNode
+    ForStatementNode,
   } from "../lib/tree_nodes.js";
   import {
     convertNumber,
@@ -198,7 +198,7 @@ forStatement
     "To"
     _+
     end:expression
-    step:(_+ "Step" _+ stepExpr:number { return stepExpr; })?
+    step:(_+ "Step" _+ stepExpr:expression { return stepExpr; })?
     _*
     br
     stmt:statements*

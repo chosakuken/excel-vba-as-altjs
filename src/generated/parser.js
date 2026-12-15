@@ -19,7 +19,7 @@
     VariableDeclarationNode,
     AssignmentExpressionNode,
     IfStatementNode,
-    ForStatementNode
+    ForStatementNode,
   } from "../lib/tree_nodes.js";
   import {
     convertNumber,
@@ -1704,7 +1704,7 @@ function peg$parse(input, options) {
                             s16 = peg$FAILED;
                           }
                           if (s16 !== peg$FAILED) {
-                            s17 = peg$parsenumber();
+                            s17 = peg$parselogicalXOR();
                             if (s17 !== peg$FAILED) {
                               peg$savedPos = s13;
                               s13 = peg$f12(s4, s8, s12, s17);
