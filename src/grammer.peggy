@@ -15,6 +15,7 @@
     AssignmentExpressionNode,
     IfStatementNode,
     ForStatementNode,
+    WhileStatementNode,
   } from "../lib/tree_nodes.js";
   import {
     convertNumber,
@@ -76,6 +77,7 @@ statements
   / print
   / ifStatement
   / forStatement
+  / whileStatement
   / assignment
   / nl
 
@@ -185,6 +187,28 @@ ifStatement
         condition,
         new BlockStatement(statements, location()),
         alternate,
+        location(),
+      );
+    }
+
+whileStatement
+  = _*
+    "Do"
+    _+
+    "While"
+    _+
+    condition:expression
+    _*
+    br
+    stmt:statements*
+    _*
+    "Loop"
+    _*
+    br {
+      const statements = removeNullNode(stmt);
+      return new WhileStatementNode(
+        condition,
+        new BlockStatement(statements),
         location(),
       );
     }
